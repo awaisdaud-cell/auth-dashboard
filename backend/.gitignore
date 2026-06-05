@@ -1,0 +1,7 @@
+echo "logs/*.log"
+node_modules
+certs/*.key
+certs/*.p12
+certs/*.p12
+certs/ca.srl
+logs/*.log

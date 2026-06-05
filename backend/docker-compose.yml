@@ -1,0 +1,40 @@
+version: "3.8"
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.1 # latest stable
+    container_name: keycloak
+    command: start-dev # dev mode — no HTTPS required locally
+    environment:
+      # Admin credentials for the Keycloak web console
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin123
+      # Tell Keycloak its own URL (important for token issuer field)
+      KC_HOSTNAME: localhost
+      KC_HTTP_PORT: 8080
+    ports:
+      - "8080:8080" # Keycloak admin UI + OAuth endpoints
+    volumes:
+      # Persist Keycloak data so config survives container restarts
+      - keycloak_data:/opt/keycloak/data
+    networks:
+      - auth-network
+
+  # Optional: Keycloak's own Postgres DB (more production-like)
+  # keycloak_db:
+  #   image: postgres:15
+  #   environment:
+  #     POSTGRES_DB: keycloak
+  #     POSTGRES_USER: keycloak
+  #     POSTGRES_PASSWORD: keycloak_pass
+  #   volumes:
+  #     - kc_db_data:/var/lib/postgresql/data
+  #   networks:
+  #     - auth-network
+
+volumes:
+  keycloak_data:
+
+networks:
+  auth-network:
+    driver: bridge
